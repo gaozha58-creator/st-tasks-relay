@@ -4,7 +4,7 @@ import { chat_completion_sources } from '../../../openai.js';
 
 const MODULE_NAME = 'st-tasks-relay';
 const GENERATE_URL = '/api/backends/chat-completions/generate';
-const DEFAULT_GATEWAY = 'https://relay.20261121.icu';
+const DEFAULT_GATEWAY = 'https://relay.20261121.autos';
 const LAST_TASK_KEY = 'st_tasks_relay_last_task_v1';
 
 const LONG_POLL_WAIT_MS = 25000;
@@ -63,6 +63,9 @@ function loadSettings() {
     for (const k of Object.keys(defaultSettings)) {
         if (extension_settings[MODULE_NAME][k] === undefined) extension_settings[MODULE_NAME][k] = defaultSettings[k];
     }
+    if (typeof extension_settings[MODULE_NAME].upstreamOverride === 'string' && extension_settings[MODULE_NAME].upstreamOverride.includes('20261121.icu')) {
+        extension_settings[MODULE_NAME].upstreamOverride = extension_settings[MODULE_NAME].upstreamOverride.replace(/20261121\.icu/gi, '20261121.autos');
+    }
 }
 const getSettings = () => extension_settings[MODULE_NAME] ?? defaultSettings;
 const setStatus = (t) => { const el = document.getElementById('st_tasks_relay_status'); if (el) el.textContent = t; };
@@ -78,7 +81,15 @@ function resolveApiKey() {
     throw new Error('未设置 API 密钥：请在 ST Tasks Relay 面板填写 sk- 密钥并保存');
 }
 const saveLastTask = (info) => { try { localStorage.setItem(LAST_TASK_KEY, JSON.stringify(info)); } catch {} };
-const loadLastTask = () => { try { return JSON.parse(localStorage.getItem(LAST_TASK_KEY) || 'null'); } catch { return null; } };
+const loadLastTask = () => {
+    try {
+        const info = JSON.parse(localStorage.getItem(LAST_TASK_KEY) || 'null');
+        if (info && typeof info.upstream === 'string' && info.upstream.includes('20261121.icu')) {
+            info.upstream = info.upstream.replace(/20261121\.icu/gi, '20261121.autos');
+        }
+        return info;
+    } catch { return null; }
+};
 
 function smartSleep(ms, signal, wake = false) {
     if (ms <= 0) return Promise.resolve();
