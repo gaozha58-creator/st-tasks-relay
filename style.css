@@ -5,6 +5,11 @@
     gap: 8px;
 }
 
+#st_tasks_relay_settings .relay-header-toggle {
+    margin-left: auto;
+    margin-right: 8px;
+}
+
 #st_tasks_relay_settings input[type="text"],
 #st_tasks_relay_settings input[type="password"] {
     width: 100%;
@@ -12,22 +17,49 @@
 
 #st_tasks_relay_settings .relay-status-bar {
     font-size: 0.88em;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border-left: 3px solid rgba(128, 128, 128, 0.45);
+    background: rgba(128, 128, 128, 0.14);
+    color: var(--SmartThemeBodyColor, inherit);
+    word-break: break-word;
+}
+
+#st_tasks_relay_settings .relay-status-bar.is-ok {
+    border-left-color: #2e9e5b;
+}
+
+#st_tasks_relay_settings .relay-status-bar.is-busy {
+    border-left-color: #3b82f6;
+}
+
+#st_tasks_relay_settings .relay-status-bar.is-warn {
+    border-left-color: #d97706;
+}
+
+#st_tasks_relay_settings .relay-status-bar.is-error {
+    border-left-color: #dc2626;
+}
+
+#st_tasks_relay_settings .relay-readiness {
+    font-size: 0.84em;
     padding: 5px 8px;
     border-radius: 6px;
-    background: rgba(128, 128, 128, 0.14);
-    color: var(--SmartThemeBodyColor, #ddd);
-    word-break: break-all;
+    background: rgba(217, 119, 6, 0.14);
+    border: 1px solid rgba(217, 119, 6, 0.45);
+    color: var(--SmartThemeBodyColor, inherit);
+    line-height: 1.4;
 }
 
 #st_tasks_relay_settings .relay-key-label {
-    color: #eaa61e;
-    font-size: 1.02em;
+    color: #c9860a;
+    font-size: 1.0em;
     margin-bottom: -4px;
 }
 
 #st_tasks_relay_settings .relay-key-input {
-    border: 1px solid #eaa61e !important;
-    box-shadow: 0 0 6px rgba(234, 166, 30, 0.35);
+    border: 1px solid #d99116 !important;
+    box-shadow: 0 0 6px rgba(217, 145, 22, 0.32);
 }
 
 #st_tasks_relay_settings .relay-key-input:not(.has-key) {
@@ -35,13 +67,13 @@
 }
 
 @keyframes relay-breathe {
-    0%, 100% { box-shadow: 0 0 4px rgba(234, 166, 30, 0.25); }
-    50% { box-shadow: 0 0 10px rgba(234, 166, 30, 0.6); }
+    0%, 100% { box-shadow: 0 0 4px rgba(217, 145, 22, 0.22); }
+    50% { box-shadow: 0 0 10px rgba(217, 145, 22, 0.55); }
 }
 
 #st_tasks_relay_settings .relay-key-input.has-key {
     animation: none;
-    border-color: #4caf50 !important;
+    border-color: #2e9e5b !important;
     box-shadow: none;
 }
 
@@ -50,8 +82,109 @@
     margin-top: 2px;
 }
 
+#st_tasks_relay_settings .menu_button:disabled,
+#st_tasks_relay_settings .menu_button.is-disabled {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+#st_tasks_relay_settings .relay-history-wrap {
+    margin-top: 2px;
+}
+
+#st_tasks_relay_settings .relay-history-row {
+    gap: 6px;
+    align-items: center;
+}
+
+#st_tasks_relay_settings .relay-summary {
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+#st_tasks_relay_settings .relay-advanced {
+    margin-top: 8px;
+    gap: 6px;
+}
+
+#st_tasks_relay_settings .relay-number-row {
+    align-items: center;
+    gap: 8px;
+}
+
+#st_tasks_relay_settings .relay-number-input {
+    width: 72px;
+}
+
+#st_tasks_relay_settings .relay-security-note {
+    font-size: 0.82em;
+    opacity: 0.82;
+    line-height: 1.45;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.12);
+}
+
 #st_tasks_relay_settings .relay-hint {
     font-size: 0.85em;
     opacity: 0.78;
     line-height: 1.45;
+}
+
+/* 找回结果弹窗 */
+.relay-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.relay-modal {
+    width: min(760px, 100%);
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--SmartThemeBlurTintColor, #1e1f24);
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
+    color: var(--SmartThemeBodyColor, #eee);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+
+.relay-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.relay-modal-meta {
+    font-size: 0.85em;
+    opacity: 0.8;
+    word-break: break-all;
+}
+
+.relay-modal-text {
+    width: 100%;
+    min-height: 260px;
+    max-height: 55vh;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 0.94em;
+    line-height: 1.55;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.relay-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
 }

@@ -5,8 +5,9 @@
     "optional": [],
     "js": "index.js",
     "css": "style.css",
-    "author": "optimized-from-st-catiecli-tasks",
-    "version": "2.0.0",
+    "author": "gaozha58-creator",
+    "version": "2.1.0",
+    "homePage": "https://github.com/gaozha58-creator/st-tasks-relay",
     "hooks": {
         "activate": "init"
     }

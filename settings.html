@@ -2,7 +2,7 @@
     <div class="inline-drawer">
         <div class="inline-drawer-toggle inline-drawer-header">
             <b>ST Tasks Relay (断网续传)</b>
-            <label class="checkbox_label" title="一键切换是否接管生成请求">
+            <label class="checkbox_label relay-header-toggle" title="一键切换是否接管生成请求">
                 <input id="st_tasks_relay_enabled" type="checkbox">
                 <span>接管</span>
             </label>
@@ -10,9 +10,11 @@
         </div>
         <div class="inline-drawer-content">
             <div class="flex-container flexFlowColumn">
-                <div class="relay-status-bar">
+                <div id="st_tasks_relay_status_bar" class="relay-status-bar is-idle">
                     <span id="st_tasks_relay_status">待机</span>
                 </div>
+
+                <div id="st_tasks_relay_readiness" class="relay-readiness" hidden></div>
 
                 <span class="flex-basis100 relay-key-label">
                     <i class="fa-solid fa-key"></i> <b>API 密钥</b>（填你的 sk- 令牌，填后保存）:
@@ -38,11 +40,23 @@
                     <button id="st_tasks_relay_recover" class="menu_button flex1" type="button">
                         <i class="fa-solid fa-rotate-left"></i> 找回上次回复
                     </button>
+                    <button id="st_tasks_relay_cancel_op" class="menu_button" type="button" hidden title="中止当前找回/测试操作">
+                        <i class="fa-solid fa-stop"></i>
+                    </button>
+                </div>
+
+                <div id="st_tasks_relay_history_wrap" class="relay-history-wrap" hidden>
+                    <div class="flex-container relay-history-row">
+                        <select id="st_tasks_relay_history" class="text_pole flex1" title="选择要找回的近期任务"></select>
+                        <button id="st_tasks_relay_history_clear" class="menu_button" type="button" title="清空本地任务历史">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <details class="flex-basis100">
-                    <summary style="cursor:pointer;opacity:.8">高级选项（主请求过滤 / 长轮询 / 断网容忍）</summary>
-                    <div class="flex-container flexFlowColumn" style="margin-top:8px;gap:6px">
+                    <summary class="relay-summary">高级选项（主请求过滤 / 长轮询 / 断网容忍 / 兼容）</summary>
+                    <div class="flex-container flexFlowColumn relay-advanced">
                         <label class="checkbox_label">
                             <input id="st_tasks_relay_only_main" type="checkbox">
                             <span>仅接管主聊天请求（跳过记忆/总结等后台插件）</span>
@@ -51,15 +65,23 @@
                             <input id="st_tasks_relay_longpoll" type="checkbox">
                             <span>启用长轮询（自建网关 0ms 秒推；兼容旧服务端自动降级）</span>
                         </label>
-                        <div class="flex-container" style="align-items:center;gap:8px">
+                        <label class="checkbox_label">
+                            <input id="st_tasks_relay_fallback_direct" type="checkbox">
+                            <span>提交失败时自动回退原生直连（鉴权错误 401/403 除外）</span>
+                        </label>
+                        <div class="flex-container relay-number-row">
                             <span>断网容忍上限（分钟）:</span>
-                            <input id="st_tasks_relay_grace_min" type="number" min="1" max="30" class="text_pole" style="width:72px">
+                            <input id="st_tasks_relay_grace_min" type="number" min="1" max="30" class="text_pole relay-number-input">
+                        </div>
+                        <div class="relay-security-note">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            注意：API 密钥保存在 SillyTavern <code>settings.json</code> 中，分享或导出配置前请先清理；接管模式直连任务网关，不会经过 ST 后端中间件（如部分厂商专用字段）。
                         </div>
                     </div>
                 </details>
 
                 <span class="flex-basis100 relay-hint">
-                    默认仅接管主聊天请求，不干扰记忆/总结等外部插件；关闭标题栏「接管」立即恢复原生直连。
+                    默认仅接管 Custom API 的主聊天请求；关闭标题栏「接管」立即恢复原生直连。
                 </span>
             </div>
         </div>
