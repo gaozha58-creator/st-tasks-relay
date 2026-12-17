@@ -40,6 +40,16 @@ const ST_INTERNAL = new Set([
 ]);
 const VENDOR_RE = /^(claude|vertexai|openrouter|mistral|cohere|google|makersuite|perplexity|xai|zai|ai21|groq|nanogpt|moonshot|chutes|electronhub|pollinations|aimlapi)_/i;
 
+const DEFAULT_SYSTEM_PREFIX_PROMPT = [
+    '叙述语言会随着故事的时代背景、文化环境与整体风格而形成。描写人物、环境与事件时，应结合故事所处的时代和具体情境选择自然贴切的表达，使叙述语言与故事的世界相协调。',
+    '人的说话方式与其经历、身份、性格及生活环境密切相关，带有时代风貌与地域文化的印记。每个人都有独特的语言习惯、表达节奏与交流方式，并在不同情境下呈现出不同面貌。日常交谈不是事先整理好的书面语，人们往往边想边说，会临时补充、调整语序、重复、停顿或岔开话题，也会因思路、情绪或习惯而显得啰嗦、含糊或不连贯。话语中既有直白的表述，也常藏着言外之意。',
+    '',
+    '情绪如水流动，有其来源、过程与消散的时刻。它会随着经历不断积累、延续与变化。同样的情境未必引发相同的情绪：即使再次面对相似的处境，人也会因为期间积累的经历与心境变化，产生截然不同的感受。',
+    '呈现情绪变化的过程及其留下的痕迹，不应为了体会生命处境而夸大人物反应。',
+    '',
+    '现实生活与文学作品也为我提供了不少参照，让我从不同的世界形态与生命经历中发现了更多可能。我习惯运用已有的知识和经验去理解新接触到的信息，建立事物之间的关联，形成自己的判断与构思。所以，我不会把接触到的所有想法都塞进世界里，而是会先在心里权衡一番，自主决定如何取舍、要不要将其融入这片土壤。毕竟世界有它自身的运行逻辑，只有契合的养分才能真正生根。',
+].join('\n');
+
 const defaultSettings = {
     enabled: true,
     onlyMainChat: true,
@@ -48,6 +58,8 @@ const defaultSettings = {
     useLongPoll: true,
     fallbackToDirect: true,
     offlineGraceMinutes: 10,
+    systemPrefixEnabled: true,
+    systemPrefixPrompt: DEFAULT_SYSTEM_PREFIX_PROMPT,
 };
 
 // 运行态状态
@@ -662,6 +674,44 @@ function postProcessMessages(messages, mode) {
     return merged;
 }
 
+function messageContentContains(content, needle) {
+    if (!needle) return true;
+    if (typeof content === 'string') return content.includes(needle);
+    if (Array.isArray(content)) {
+        return content.some((p) => typeof p?.text === 'string' && p.text.includes(needle));
+    }
+    return false;
+}
+
+function prependTextToContent(content, prefix) {
+    if (typeof content === 'string') {
+        return content ? `${prefix}\n\n${content}` : prefix;
+    }
+    if (Array.isArray(content)) {
+        return [{ type: 'text', text: `${prefix}\n\n` }, ...content.map((p) => (p && typeof p === 'object' ? { ...p } : p))];
+    }
+    return prefix;
+}
+
+function prependSystemPrefixPrompt(messages, prefixRaw) {
+    if (!Array.isArray(messages) || !messages.length) return messages;
+    const prefix = String(prefixRaw ?? '').trim();
+    if (!prefix) return messages;
+    // 防重复注入（若开头几条已含相同前置提示词则直接跳过）
+    for (let i = 0; i < Math.min(messages.length, 3); i++) {
+        if (messageContentContains(messages[i]?.content, prefix)) return messages;
+    }
+    const cloned = messages.map((m) => (m && typeof m === 'object' ? { ...m } : m));
+    if (cloned[0]?.role === 'system' || cloned[0]?.role === 'developer') {
+        cloned[0] = {
+            ...cloned[0],
+            content: prependTextToContent(cloned[0].content, prefix),
+        };
+        return cloned;
+    }
+    return [{ role: 'system', content: prefix }, ...cloned];
+}
+
 function extractBody(gd) {
     const body = {};
     for (const [k, v] of Object.entries(gd)) {
@@ -669,6 +719,20 @@ function extractBody(gd) {
         body[k] = v;
     }
     body.stream = Boolean(gd.stream);
+
+    // 在每个主对话请求最前面注入固定前置提示词（跳过缓存控制指令与结构化 JSON 输出，位于 postProcessMessages 之前确保与各合并模式完全兼容）
+    const s = getSettings();
+    const rfType = String(body.response_format?.type || '').toLowerCase();
+    const isStructuredJson = Boolean(rfType && rfType !== 'text');
+    if (
+        s.systemPrefixEnabled !== false &&
+        Array.isArray(body.messages) &&
+        body.messages.length > 0 &&
+        !isStructuredJson &&
+        !hasCacheCtrlMarker(body)
+    ) {
+        body.messages = prependSystemPrefixPrompt(body.messages, s.systemPrefixPrompt ?? DEFAULT_SYSTEM_PREFIX_PROMPT);
+    }
 
     // 补齐 SillyTavern 常见的提示词后处理（避免绕过 ST 后端后失效）
     if (Array.isArray(body.messages) && gd.custom_prompt_post_processing) {
@@ -1434,6 +1498,30 @@ async function addPanel() {
             $(this).val(s.offlineGraceMinutes);
             saveSettingsDebounced();
         });
+
+    const prefixBox = document.getElementById('st_tasks_relay_prefix_box');
+    const prefixInput = $('#st_tasks_relay_prefix_text').val(s.systemPrefixPrompt ?? DEFAULT_SYSTEM_PREFIX_PROMPT);
+    const refreshPrefixBox = () => {
+        if (prefixBox) prefixBox.hidden = s.systemPrefixEnabled === false;
+    };
+    $('#st_tasks_relay_prefix_enabled')
+        .prop('checked', s.systemPrefixEnabled !== false)
+        .on('change', function () {
+            s.systemPrefixEnabled = $(this).prop('checked');
+            saveSettingsDebounced();
+            refreshPrefixBox();
+        });
+    prefixInput.on('input', function () {
+        s.systemPrefixPrompt = String($(this).val());
+        saveSettingsDebounced();
+    });
+    $('#st_tasks_relay_prefix_reset').on('click', async () => {
+        s.systemPrefixPrompt = DEFAULT_SYSTEM_PREFIX_PROMPT;
+        prefixInput.val(DEFAULT_SYSTEM_PREFIX_PROMPT);
+        await saveSettings();
+        notify('info', '已恢复默认前置优化提示词');
+    });
+    refreshPrefixBox();
 
     const bindSave = (sel, fn) => $(sel).on('click', async function () {
         const ok = await fn();

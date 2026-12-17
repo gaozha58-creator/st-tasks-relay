@@ -55,8 +55,21 @@
                 </div>
 
                 <details class="flex-basis100">
-                    <summary class="relay-summary">高级选项（主请求过滤 / 长轮询 / 断网容忍 / 兼容）</summary>
+                    <summary class="relay-summary">高级选项（前置优化提示词 / 主请求过滤 / 长轮询 / 断网容忍）</summary>
                     <div class="flex-container flexFlowColumn relay-advanced">
+                        <label class="checkbox_label">
+                            <input id="st_tasks_relay_prefix_enabled" type="checkbox">
+                            <span>在每次对话请求最前面自动注入文风与叙事优化提示词（默认开启）</span>
+                        </label>
+                        <div id="st_tasks_relay_prefix_box" class="flex-container flexFlowColumn relay-prefix-box">
+                            <textarea id="st_tasks_relay_prefix_text" class="text_pole relay-prefix-textarea" rows="6" placeholder="留空则不注入"></textarea>
+                            <div class="flex-container relay-prefix-actions">
+                                <span class="relay-prefix-tip">置于 System 最前（固定前缀不影响缓存命中），自动跳过缓存指令与 JSON 请求</span>
+                                <button id="st_tasks_relay_prefix_reset" class="menu_button" type="button" title="恢复默认内置提示词">
+                                    <i class="fa-solid fa-rotate-left"></i> 恢复默认
+                                </button>
+                            </div>
+                        </div>
                         <label class="checkbox_label">
                             <input id="st_tasks_relay_only_main" type="checkbox">
                             <span>仅接管主聊天请求（跳过记忆/总结等后台插件）</span>

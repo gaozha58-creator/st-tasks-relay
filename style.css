@@ -1,3 +1,7 @@
+#st_tasks_relay_settings [hidden] {
+    display: none !important;
+}
+
 #st_tasks_relay_settings .inline-drawer-content {
     padding: 10px;
     display: flex;
@@ -187,4 +191,34 @@
     flex-wrap: wrap;
     gap: 8px;
     justify-content: flex-end;
+}
+
+#st_tasks_relay_settings .relay-prefix-box {
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.1);
+    border: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+#st_tasks_relay_settings .relay-prefix-textarea {
+    width: 100%;
+    min-height: 110px;
+    resize: vertical;
+    font-size: 0.84em;
+    line-height: 1.45;
+    box-sizing: border-box;
+}
+
+#st_tasks_relay_settings .relay-prefix-actions {
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#st_tasks_relay_settings .relay-prefix-tip {
+    font-size: 0.78em;
+    opacity: 0.78;
+    line-height: 1.35;
+    flex: 1;
 }

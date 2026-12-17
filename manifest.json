@@ -6,7 +6,7 @@
     "js": "index.js",
     "css": "style.css",
     "author": "gaozha58-creator",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "homePage": "https://github.com/gaozha58-creator/st-tasks-relay",
     "hooks": {
         "activate": "init"
